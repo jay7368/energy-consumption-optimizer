@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">Next 24 hours</h1>
+<p>The forecast starts after your last historical reading, so it follows the dataset's dates, not today's.</p>
+<form method="post" class="mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-dark">Create forecast</button>
+</form>
+{% if values %}
+<p class="fs-4">Predicted: <strong>{{ "%.2f"|format(total) }} kWh</strong>. If every day matched it, a month would cost about <strong>₹{{ "%.0f"|format(projected) }}</strong>.</p>
+<canvas id="forecast-chart" height="100" role="img" aria-label="Predicted kWh for each hour"></canvas>
+{% endif %}
+{% if metrics %}
+<h2 class="h4 mt-4">Model accuracy on unseen test data</h2>
+<table class="table">
+  <thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead>
+  <tbody>
+  {% for name in ["baseline_last_week", "random_forest", "gradient_boosting"] %}
+    <tr><td>{{ name }}{% if name == metrics.selected %} (used){% endif %}</td>
+      <td>{{ metrics[name].test.MAE }}</td><td>{{ metrics[name].test.RMSE }}</td><td>{{ metrics[name].test.R2 }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if values %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  new Chart(document.getElementById("forecast-chart"), {
+    type: "line",
+    data: { labels: {{ labels|tojson }}, datasets: [{ label: "Predicted kWh", data: {{ values|tojson }}, borderColor: "#f2a900" }] }
+  });
+</script>
+{% endif %}
+{% endblock %}

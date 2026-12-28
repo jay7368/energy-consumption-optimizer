@@ -11,10 +11,11 @@
   <nav class="navbar navbar-dark topbar">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">Energy Consumption Optimizer</a>
-      <div class="d-flex gap-2">
+      <div class="d-flex flex-wrap gap-2">
         {% if current_user.is_authenticated %}
           <a class="btn btn-outline-light" href="{{ url_for('main.dashboard') }}">Dashboard</a>
           <a class="btn btn-outline-light" href="{{ url_for('monitoring.live') }}">Live</a>
+          <a class="btn btn-outline-light" href="{{ url_for('forecast.index') }}">Forecast</a>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-warning">Log out</button>

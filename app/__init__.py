@@ -29,11 +29,13 @@ def create_app(config_name=None):
 
     from . import models  # registers the tables with SQLAlchemy and Flask-Migrate
 
+    from .routes.forecast import forecast_bp
     from .routes.main import main_bp
     from .routes.monitoring import monitoring_bp
     from .routes.appliances import appliances_bp
     from .routes.auth import auth_bp
     app.register_blueprint(main_bp)
+    app.register_blueprint(forecast_bp)
     app.register_blueprint(monitoring_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(appliances_bp)

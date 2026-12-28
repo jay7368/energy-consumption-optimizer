@@ -14,3 +14,5 @@ data/processed/*
 !data/**/.gitkeep
 ml/saved_models/*
 !ml/saved_models/.gitkeep
+!ml/saved_models/energy_model.joblib
+!ml/saved_models/metrics.json

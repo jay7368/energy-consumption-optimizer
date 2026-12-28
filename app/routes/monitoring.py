@@ -9,6 +9,7 @@ from flask_socketio import join_room
 from ..extensions import csrf, db, socketio
 from ..models import EnergyReading, SensorDevice
 from ..services.energy import parse_number
+from ..services.timeutil import naive_utc
 
 monitoring_bp = Blueprint("monitoring", __name__)
 LIVE_SOURCES = ("simulated", "iot")
@@ -38,7 +39,7 @@ def live():
 
 
 def to_message(reading):
-    return {"time": reading.recorded_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    return {"time": naive_utc(reading.recorded_at).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "power_watts": reading.power_watts, "source": reading.source}
 
 
