@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">Live monitoring</h1>
+{% if new_key %}
+<div class="alert alert-success">Device key (copy it now, it is shown only once): <code class="user-select-all">{{ new_key }}</code></div>
+{% endif %}
+<form method="post" class="d-flex gap-2 mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control w-auto" name="name" placeholder="Device name" aria-label="Device name" maxlength="80">
+  <button class="btn btn-dark">Create device key</button>
+</form>
+<p>Devices: {{ devices|map(attribute="name")|join(", ") or "none yet" }}</p>
+<p class="fs-3 fw-bold" id="latest">Waiting for readings…</p>
+<canvas id="live-chart" height="100" aria-label="Power in watts over time" role="img"></canvas>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"></script>
+<script>
+  const chart = new Chart(document.getElementById("live-chart"), {
+    type: "line",
+    data: { labels: [], datasets: [{ label: "Power (W)", data: [], borderColor: "#12343b", tension: 0.3 }] },
+    options: { animation: false }
+  });
+
+  function show(reading) {
+    chart.data.labels.push(new Date(reading.time).toLocaleTimeString());
+    chart.data.datasets[0].data.push(reading.power_watts);
+    if (chart.data.labels.length > 30) {
+      chart.data.labels.shift();
+      chart.data.datasets[0].data.shift();
+    }
+    chart.update();
+    document.getElementById("latest").textContent = `${Math.round(reading.power_watts)} W (${reading.source})`;
+  }
+
+  {{ history|tojson }}.forEach(show);
+  io().on("reading", show);
+</script>
+{% endblock %}
