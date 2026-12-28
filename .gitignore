@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+!.env.example
+instance/
+*.db
+*.log
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+ml/saved_models/*
+!ml/saved_models/.gitkeep

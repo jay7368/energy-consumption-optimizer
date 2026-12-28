@@ -1,0 +1,5 @@
+:root { --ink: #12343b; --paper: #f3f7f6; --amber: #f2a900; }
+body { background: var(--paper); color: var(--ink); }
+.topbar { background: var(--ink); border-bottom: 4px solid var(--amber); }
+h1 { font-weight: 700; max-width: 18ch; }
+.status { margin-top: 2rem; }

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Error {{ code }}</h1>
+<p class="lead">{{ message }}</p>
+<a class="btn btn-dark" href="{{ url_for('main.index') }}">Go to home page</a>
+{% endblock %}

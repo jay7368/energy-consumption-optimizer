@@ -1,0 +1,38 @@
+import logging
+import os
+
+from flask import Flask, render_template
+
+from config import configs
+
+from .extensions import db, migrate, socketio
+
+
+def create_app(config_name=None):
+    """Application factory: builds and returns a configured Flask app."""
+    config_name = config_name or os.getenv("APP_ENV", "development")
+    app = Flask(__name__)
+    app.config.from_object(configs[config_name])
+
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("SECRET_KEY must be set in production.")
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    socketio.init_app(app, async_mode="threading")
+
+    from .routes.main import main_bp
+    app.register_blueprint(main_bp)
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("error.html", code=404, message="Page not found."), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        db.session.rollback()
+        return render_template("error.html", code=500, message="Something went wrong on the server."), 500
+
+    return app
