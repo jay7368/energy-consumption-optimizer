@@ -1,8 +1,9 @@
-from flask import Blueprint, current_app, jsonify, render_template
+from flask import Blueprint, current_app, jsonify, render_template, session
 from flask_login import current_user, login_required
 from sqlalchemy import text
 
 from ..extensions import db
+from ..services.energy import DEFAULT_TARIFF, summarize
 
 main_bp = Blueprint("main", __name__)
 
@@ -29,4 +30,5 @@ def database_health():
 @main_bp.get("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", appliance_count=len(current_user.appliances))
+    tariff = session.get("tariff", DEFAULT_TARIFF)
+    return render_template("dashboard.html", summary=summarize(current_user.appliances, tariff))
