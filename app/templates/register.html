@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="col-md-5 mx-auto">
+  <h1 class="mb-4">Create account</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="name">Name</label>
+    <input class="form-control mb-3" id="name" name="name" maxlength="80" required value="{{ request.form.name }}">
+    <label class="form-label" for="email">Email</label>
+    <input class="form-control mb-3" id="email" name="email" type="email" maxlength="120" required value="{{ request.form.email }}">
+    <label class="form-label" for="password">Password (8 characters or more)</label>
+    <input class="form-control mb-4" id="password" name="password" type="password" minlength="8" required>
+    <button class="btn btn-dark w-100">Register</button>
+  </form>
+</div>
+{% endblock %}

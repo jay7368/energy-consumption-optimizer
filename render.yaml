@@ -3,7 +3,7 @@ services:
     name: energy-consumption-optimizer
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && flask --app run db upgrade
     startCommand: gunicorn --worker-class gthread --workers 1 --threads 50 run:app
     healthCheckPath: /health
     envVars:
@@ -11,3 +11,5 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false

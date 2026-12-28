@@ -1,4 +1,5 @@
 from flask import Blueprint, current_app, jsonify, render_template
+from flask_login import current_user, login_required
 from sqlalchemy import text
 
 from ..extensions import db
@@ -23,3 +24,9 @@ def database_health():
         current_app.logger.exception("Database check failed")
         return jsonify(status="error"), 503
     return jsonify(status="ok", database=db.engine.dialect.name)
+
+
+@main_bp.get("/dashboard")
+@login_required
+def dashboard():
+    return render_template("dashboard.html", appliance_count=len(current_user.appliances))
