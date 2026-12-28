@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, render_template, request
 from flask_login import current_user, login_required
 from flask_socketio import join_room
 
-from ..extensions import csrf, db, socketio
+from ..extensions import csrf, db, limiter, socketio
 from ..models import EnergyReading, SensorDevice
 from ..services.energy import parse_number
 from ..services.timeutil import naive_utc
@@ -44,6 +44,7 @@ def to_message(reading):
 
 
 @monitoring_bp.post("/api/readings")
+@limiter.limit("120 per minute")
 @csrf.exempt  # devices have no browser session; they prove identity with a key
 def add_reading():
     key = request.headers.get("X-API-Key", "")

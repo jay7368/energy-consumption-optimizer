@@ -19,6 +19,8 @@ class Config:
     SQLALCHEMY_DATABASE_URI = database_url()
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # drop dead connections
     DEBUG = False
+    MAX_CONTENT_LENGTH = 64 * 1024  # reject oversized requests
+    RATELIMIT_STORAGE_URI = "memory://"  # fine for one Gunicorn worker
 
 
 class DevelopmentConfig(Config):
@@ -28,6 +30,7 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(DevelopmentConfig):
     TESTING = True
+    RATELIMIT_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
