@@ -36,6 +36,9 @@ def create_app(config_name=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(appliances_bp)
 
+    from .cli import register_commands
+    register_commands(app)
+
     @app.errorhandler(404)
     def not_found(error):
         return render_template("error.html", code=404, message="Page not found."), 404
