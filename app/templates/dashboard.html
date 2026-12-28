@@ -1,16 +1,64 @@
 {% extends "base.html" %}
+{% macro card(label, value) %}
+<div class="col-sm-6 col-lg-3">
+  <div class="card h-100"><div class="card-body"><div>{{ label }}</div><div class="fs-3 fw-bold">{{ value }}</div></div></div>
+</div>
+{% endmacro %}
 {% block content %}
 <h1 class="mb-4">Welcome, {{ current_user.name }}</h1>
+
+<h2 class="h4">Your appliances (estimated)</h2>
 <div class="row g-3 mb-4">
-  {% for label, value in [("Daily use", "%.2f kWh"|format(summary.daily_kwh)),
-                          ("Weekly use", "%.2f kWh"|format(summary.weekly_kwh)),
-                          ("Monthly use", "%.2f kWh"|format(summary.monthly_kwh)),
-                          ("Estimated monthly bill", "₹%.2f"|format(summary.monthly_cost))] %}
-  <div class="col-sm-6 col-lg-3">
-    <div class="card h-100"><div class="card-body"><div>{{ label }}</div><div class="fs-3 fw-bold">{{ value }}</div></div></div>
-  </div>
-  {% endfor %}
+  {{ card("Daily use", "%.2f kWh"|format(summary.daily_kwh)) }}
+  {{ card("Weekly use", "%.2f kWh"|format(summary.weekly_kwh)) }}
+  {{ card("Monthly use", "%.2f kWh"|format(summary.monthly_kwh)) }}
+  {{ card("Monthly bill", "₹%.0f"|format(summary.monthly_cost)) }}
 </div>
-<p>Based on {{ summary.rows|length }} appliance(s) and a 30-day month.</p>
-<a class="btn btn-dark" href="{{ url_for('appliances.index') }}">Manage appliances</a>
+
+<h2 class="h4">Recorded and predicted</h2>
+<div class="row g-3 mb-4">
+  {{ card("Historical total", "%.0f kWh"|format(history_total)) }}
+  {{ card("Simulated / IoT total", "%.3f kWh"|format(live_total)) }}
+  {{ card("Predicted monthly bill", "₹%.0f"|format(predicted_bill) if predicted_bill else "No forecast yet") }}
+  {{ card("Efficiency score", "%d / 100"|format(history.score) if history else "No history") }}
+</div>
+
+{% if history %}
+<p class="small">Charts use historical dataset readings up to {{ history.last_date }}. The score is this project's own guide. Points lost:
+  {% for name, points in history.penalties.items() %}{{ name }} {{ points }}{{ ", " if not loop.last }}{% endfor %}.</p>
+{% for key, title in [("daily", "Daily use, last 30 days"), ("weekly", "Weekly use, last 12 weeks"), ("monthly", "Monthly use, last 13 months")] %}
+  <h2 class="h4 mt-4">{{ title }}</h2>
+  <canvas id="{{ key }}" height="80" role="img" aria-label="{{ title }} in kWh"></canvas>
+{% endfor %}
+
+<h2 class="h4 mt-4">Bill comparison at ₹{{ tariff }} per kWh</h2>
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead><tr><th>Month</th><th>kWh</th><th>Days of data</th><th>Bill</th><th>Daily use vs month before</th></tr></thead>
+    <tbody>
+    {% for row in history.bills %}
+      <tr><td>{{ row.month }}{% if row.partial %} (incomplete){% endif %}</td>
+        <td>{{ "%.0f"|format(row.kwh) }}</td><td>{{ "%.0f"|format(row.days) }}</td>
+        <td>₹{{ "%.0f"|format(row.bill) }}</td>
+        <td>{{ "%+.0f%%"|format(row.change) if row.change is not none else "-" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Import historical data to see charts and bill comparisons.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if history %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  for (const [id, chart] of Object.entries({{ history.charts|tojson }})) {
+    new Chart(document.getElementById(id), {
+      type: "bar",
+      data: { labels: chart.labels, datasets: [{ label: "kWh", data: chart.values, backgroundColor: "#12343b" }] }
+    });
+  }
+</script>
+{% endif %}
 {% endblock %}
