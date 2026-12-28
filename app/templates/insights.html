@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">Insights</h1>
+<form method="post" class="mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-dark">Get recommendations</button>
+</form>
+<ul class="list-group mb-3">
+  {% for tip in tips %}
+  <li class="list-group-item">{{ tip.message }}
+    {% if tip.estimated_saving_kwh %}<strong>Saves about {{ "%.1f"|format(tip.estimated_saving_kwh) }} kWh a month.</strong>{% endif %}</li>
+  {% else %}
+  <li class="list-group-item">No recommendations yet. Add appliances, then use the button.</li>
+  {% endfor %}
+</ul>
+<h2 class="h4">Carbon footprint</h2>
+<p>Your appliances: about <strong>{{ "%.1f"|format(co2) }} kg CO₂</strong> a month. Possible reduction: <strong>{{ "%.1f"|format(co2_saved) }} kg</strong> ({{ "%.1f"|format(saving) }} kWh).</p>
+<p class="small">Uses {{ factor }} kg CO₂ per kWh (CEA, India grid, FY 2025-26). Savings are estimates and may overlap.</p>
+<h2 class="h4 mt-4">Unusually high hours (last 90 days of history)</h2>
+{% if anomalies %}
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead><tr><th>Time</th><th>Used (kWh)</th><th>Typical for that hour (kWh)</th></tr></thead>
+    <tbody>
+    {% for time, used, typical in anomalies %}
+      <tr><td>{{ time }}</td><td>{{ "%.2f"|format(used) }}</td><td>{{ "%.2f"|format(typical) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>{% if has_history %}None found.{% else %}Import at least one week of historical data first.{% endif %}</p>
+{% endif %}
+{% endblock %}

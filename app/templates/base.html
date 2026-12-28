@@ -16,6 +16,7 @@
           <a class="btn btn-outline-light" href="{{ url_for('main.dashboard') }}">Dashboard</a>
           <a class="btn btn-outline-light" href="{{ url_for('monitoring.live') }}">Live</a>
           <a class="btn btn-outline-light" href="{{ url_for('forecast.index') }}">Forecast</a>
+          <a class="btn btn-outline-light" href="{{ url_for('insights.index') }}">Insights</a>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-warning">Log out</button>
